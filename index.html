@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Videoteca Académica — Catálogo</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="mark">VT</span>
+      <span class="name">Videoteca Académica</span>
+    </a>
+    <nav class="nav-right" id="navAuth"></nav>
+  </header>
+
+  <section class="hero shell">
+    <p class="eyebrow">Ficha 01 — Catálogo</p>
+    <h1>Explora la colección de videos educativos</h1>
+    <p>Navega, filtra y reproduce libremente. Para dar "me gusta" o comentar necesitas iniciar sesión con tu carné o correo.</p>
+  </section>
+
+  <main class="shell">
+    <div class="controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="buscador" type="text" placeholder="Buscar por título…" />
+      </div>
+      <select id="filtroCategoria" class="cat-select">
+        <option value="">Todas las categorías</option>
+      </select>
+    </div>
+
+    <div id="grid" class="grid">
+      <div class="empty-state">Cargando catálogo…</div>
+    </div>
+  </main>
+
+  <footer class="footer">VIDEOTECA ACADÉMICA · CATÁLOGO No. 001 · USO EDUCATIVO</footer>
+
+ <script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="catalogo.js"></script>
+
+</body>
+</html>

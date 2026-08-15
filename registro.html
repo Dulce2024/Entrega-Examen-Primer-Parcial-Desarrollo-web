@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Registro — Videoteca Académica</title>
+<!-- Ruta CSS corregida -->
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="mark">VT</span>
+      <span class="name">Videoteca Académica</span>
+    </a>
+    <nav class="nav-right" id="navAuth"></nav>
+  </header>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <p class="eyebrow">Ficha 03 — Alta de estudiante</p>
+      <h1>Crear cuenta</h1>
+
+      <form id="formRegistro" novalidate>
+        <div class="field" id="fCarne">
+          <label for="carne">Carné</label>
+          <input id="carne" name="carne" type="text" placeholder="1890-20-11489" required />
+          <p class="hint">Formato exacto: 0000-00-00000</p>
+          <p class="error">El carné debe tener el formato 0000-00-00000.</p>
+        </div>
+
+        <div class="field" id="fEstudiante">
+          <label for="estudiante">Nombre completo</label>
+          <input id="estudiante" name="estudiante" type="text" placeholder="JUAN PEREZ" required />
+          <p class="error">Ingresa tu nombre completo.</p>
+        </div>
+
+        <div class="field" id="fCorreo">
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" name="correo" type="email" placeholder="usuario@dominio.com" required />
+          <p class="error">Ingresa un correo con formato válido.</p>
+        </div>
+
+        <div class="field" id="fPassword">
+          <label for="password">Contraseña (PIN numérico)</label>
+          <input id="password" name="password" type="password" inputmode="numeric" placeholder="Solo números, sin espacios" required />
+          <p class="error">El PIN debe ser estrictamente numérico (mínimo 4 dígitos).</p>
+        </div>
+
+        <button class="btn-primary" type="submit">Registrarme</button>
+        <div id="msg" class="form-msg"></div>
+      </form>
+
+      <p class="switch-link">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+    </div>
+  </div>
+
+  <footer class="footer">VIDEOTECA ACADÉMICA · CATÁLOGO No. 001 · USO EDUCATIVO</footer>
+
+  <!-- Rutas JS corregidas -->
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    renderNavAuth();
+
+    const form = document.getElementById("formRegistro");
+    const fCarne = document.getElementById("fCarne");
+    const fEstudiante = document.getElementById("fEstudiante");
+    const fCorreo = document.getElementById("fCorreo");
+    const fPassword = document.getElementById("fPassword");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.className = "form-msg";
+      msg.textContent = "";
+
+      const carne = document.getElementById("carne").value.trim();
+      const estudiante = document.getElementById("estudiante").value.trim();
+      const correo = document.getElementById("correo").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      let valido = true;
+      fCarne.classList.toggle("invalid", !esCarneValido(carne));
+      if (!esCarneValido(carne)) valido = false;
+
+      fEstudiante.classList.toggle("invalid", !estudiante);
+      if (!estudiante) valido = false;
+
+      fCorreo.classList.toggle("invalid", !esCorreoValido(correo));
+      if (!esCorreoValido(correo)) valido = false;
+
+      fPassword.classList.toggle("invalid", !esPinValido(password));
+      if (!esPinValido(password)) valido = false;
+
+      if (!valido) return;
+
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = "Registrando…";
+
+      try {
+        await Api.registrar({ carne, estudiante, correo, password });
+        setSession({ carne, estudiante, correo });
+
+        msg.className = "form-msg success";
+        msg.textContent = "¡Registro exitoso! Redirigiendo…";
+
+        setTimeout(() => {
+          location.href = "index.html";
+        }, 1000);
+      } catch (err) {
+        msg.className = "form-msg error";
+        msg.textContent = err.message || "No se pudo completar el registro.";
+        btn.disabled = false;
+        btn.textContent = "Registrarme";
+      }
+    });
+  </script>
+</body>
+</html>

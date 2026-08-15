@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Iniciar sesión — Videoteca Académica</title>
+<!-- Ruta CSS corregida -->
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="mark">VT</span>
+      <span class="name">Videoteca Académica</span>
+    </a>
+    <nav class="nav-right" id="navAuth"></nav>
+  </header>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <p class="eyebrow">Ficha 02 — Acceso</p>
+      <h1>Iniciar sesión</h1>
+
+      <form id="formLogin" novalidate>
+        <div class="field" id="fUsuario">
+          <label for="usuario">Carné o correo</label>
+          <input id="usuario" name="usuario" type="text" autocomplete="username" placeholder="1890-20-11489 o correo@dominio.com" required />
+          <p class="error">Ingresa un carné (0000-00-00000) o un correo válido.</p>
+        </div>
+
+        <div class="field" id="fPassword">
+          <label for="password">Contraseña (PIN numérico)</label>
+          <input id="password" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••" required />
+          <p class="error">El PIN debe ser numérico.</p>
+        </div>
+
+        <button class="btn-primary" type="submit">Ingresar</button>
+        <div id="msg" class="form-msg"></div>
+      </form>
+
+      <p class="switch-link">¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a></p>
+    </div>
+  </div>
+
+  <footer class="footer">VIDEOTECA ACADÉMICA · CATÁLOGO No. 001 · USO EDUCATIVO</footer>
+
+  <!-- Rutas JS corregidas -->
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    renderNavAuth();
+
+    const form = document.getElementById("formLogin");
+    const fUsuario = document.getElementById("fUsuario");
+    const fPassword = document.getElementById("fPassword");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.className = "form-msg";
+      msg.textContent = "";
+
+      const usuario = document.getElementById("usuario").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      let valido = true;
+      fUsuario.classList.toggle("invalid", !esUsuarioLoginValido(usuario));
+      if (!esUsuarioLoginValido(usuario)) valido = false;
+      fPassword.classList.toggle("invalid", !esPinValido(password));
+      if (!esPinValido(password)) valido = false;
+      if (!valido) return;
+
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = "Ingresando…";
+
+      try {
+        const resp = await Api.login({ usuario, password });
+        const carne =
+          (resp && (resp.carne || resp.carnet)) ||
+          (esCarneValido(usuario) ? usuario : "");
+        const estudiante = (resp && (resp.estudiante || resp.nombre)) || "";
+        const correo = (resp && (resp.correo || resp.email)) || (esCorreoValido(usuario) ? usuario : "");
+
+        setSession({ carne, estudiante, correo, raw: resp });
+
+        msg.className = "form-msg success";
+        msg.textContent = "Sesión iniciada. Redirigiendo…";
+
+        const params = new URLSearchParams(location.search);
+        const redirect = params.get("redirect");
+        setTimeout(() => {
+          location.href = redirect ? decodeURIComponent(redirect) : "index.html";
+        }, 500);
+      } catch (err) {
+        msg.className = "form-msg error";
+        msg.textContent = err.message || "No se pudo iniciar sesión.";
+        btn.disabled = false;
+        btn.textContent = "Ingresar";
+      }
+    });
+  </script>
+</body>
+</html>
